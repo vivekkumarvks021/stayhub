@@ -19,7 +19,7 @@ export async function requireAuth() {
   await connectDB();
 
   const user = await User.findById(session.user.id)
-    .select("name email image platformRole status")
+    .select("name email phone image platformRole status")
     .lean();
 
   if (!user) {
@@ -37,6 +37,7 @@ export async function requireAuth() {
     image: user.image,
     platformRole: user.platformRole,
     status: user.status,
+    phone: user.phone ?? null,
   };
 }
 
