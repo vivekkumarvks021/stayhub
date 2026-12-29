@@ -4,6 +4,7 @@ import { requireAuth } from "@/server/auth/auth-guard";
 import { updateProfileSchema } from "@/server/modules/user/user.schema";
 import { updateProfile } from "@/server/modules/user/user.service";
 import { AppError } from "@/server/utils/app-error";
+import { updateSession } from "@/auth";
 
 export const runtime = "nodejs";
 
@@ -87,6 +88,20 @@ export async function PATCH(request) {
     }
 
     const updatedUser = await updateProfile(user.id, result.data);
+
+    if (result.data.name !== undefined) {
+      try {
+        await updateSession({});
+      } catch {
+        console.error("Session synchronization failed");
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Profile updated successfully",
+      data: updatedUser,
+    });
 
     return NextResponse.json({
       success: true,

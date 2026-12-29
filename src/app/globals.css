@@ -5,6 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: sans-serif;
+  --font-mono: monospace;
+  --font-heading: sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -222,4 +225,16 @@
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-ring: var(--ring);
+}
+
+html,
+body {
+  font-family: sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }

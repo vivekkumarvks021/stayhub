@@ -22,3 +22,11 @@ export async function updateUserProfile(userId, updates) {
     .select("name email phone image platformRole status")
     .lean();
 }
+
+export async function findUserById(userId) {
+  await connectDB();
+
+  return User.findById(userId)
+    .select("name email image platformRole status")
+    .lean();
+}
