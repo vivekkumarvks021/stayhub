@@ -5,22 +5,33 @@ capabilities {
   +postgresDriver
 }
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum PlatformRole {
+  USER
+  SUPER_ADMIN
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+model User {
+  id            Uuid               @id @onCreate(uuid(7))
+  name          String
+  email         String             @unique
+  passwordHash  String?
+  image         String?
+  phone         String?
+
+  platformRole  PlatformRole       @default(USER)
+  status        AccountStatus      @default(ACTIVE)
+
+  emailVerified DateTime?
+  lastLoginAt   DateTime?
+
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@map("users")
 }
