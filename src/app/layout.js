@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import ThemeProvider from "@/components/providers/theme-provider";
 import AccentProvider from "@/components/providers/accent-provider";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,7 +33,15 @@ export default function RootLayout({ children }) {
           enableSystem
           disableTransitionOnChange
         >
-          <AccentProvider>{children}</AccentProvider>
+          <AccentProvider>
+            {children}
+            <Toaster
+              position="top-right"
+              richColors
+              closeButton
+              duration={4000}
+            />
+          </AccentProvider>
         </ThemeProvider>
       </body>
     </html>
