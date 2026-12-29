@@ -1,0 +1,10 @@
+export const PLATFORM_ROLES = {
+  USER: "USER",
+  SUPER_ADMIN: "SUPER_ADMIN",
+};
+
+export const ACCOUNT_STATUS = {
+  ACTIVE: "ACTIVE",
+  SUSPENDED: "SUSPENDED",
+  DISABLED: "DISABLED",
+};
