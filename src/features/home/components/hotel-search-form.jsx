@@ -1,0 +1,220 @@
+"use client";
+
+import { useState } from "react";
+import {
+  MapPin,
+  CalendarDays,
+  Users,
+  ChevronDown,
+  Search,
+  Plus,
+  Minus,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover";
+
+export default function HotelSearchForm() {
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+
+  const [guests, setGuests] = useState({
+    adults: 2,
+    children: 0,
+    rooms: 1,
+  });
+
+  function updateGuests(field, amount, min, max) {
+    setGuests((prev) => ({
+      ...prev,
+      [field]: Math.min(max, Math.max(min, prev[field] + amount)),
+    }));
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    if (checkOut <= checkIn) {
+      toast.error("Check-out must be after check-in");
+      return;
+    }
+
+    toast.info("Search preview", {
+      description: "Hotel results will be integrated later.",
+    });
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="grid items-end gap-4 rounded-xl border bg-card p-4 shadow-lg lg:grid-cols-[1.5fr_1fr_1fr_1.4fr_auto]"
+    >
+      {/* Destination */}
+      <div className="space-y-2">
+        <Label htmlFor="destination" className="gap-2">
+          <MapPin className="size-4 text-primary" />
+          Destination
+        </Label>
+
+        <Input
+          id="destination"
+          name="destination"
+          placeholder="Where are you going?"
+          required
+        />
+      </div>
+
+      {/* Check-in */}
+      <div className="space-y-2">
+        <Label htmlFor="check-in" className="gap-2">
+          <CalendarDays className="size-4 text-primary" />
+          Check-in
+        </Label>
+
+        <Input
+          id="check-in"
+          type="date"
+          value={checkIn}
+          onChange={(event) => {
+            const value = event.target.value;
+
+            setCheckIn(value);
+
+            if (checkOut <= value) {
+              setCheckOut("");
+            }
+          }}
+          required
+        />
+      </div>
+
+      {/* Check-out */}
+      <div className="space-y-2">
+        <Label htmlFor="check-out" className="gap-2">
+          <CalendarDays className="size-4 text-primary" />
+          Check-out
+        </Label>
+
+        <Input
+          id="check-out"
+          type="date"
+          min={checkIn || undefined}
+          value={checkOut}
+          onChange={(event) => setCheckOut(event.target.value)}
+          required
+        />
+      </div>
+
+      {/* Guests & Rooms */}
+      <div className="space-y-2">
+        <Label className="gap-2">
+          <Users className="size-4 text-primary" />
+          Guests & rooms
+        </Label>
+
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-between"
+              />
+            }
+          >
+            <span>
+              {guests.adults + guests.children} Guests · {guests.rooms}{" "}
+              {guests.rooms === 1 ? "Room" : "Rooms"}
+            </span>
+
+            <ChevronDown className="size-4" />
+          </PopoverTrigger>
+
+          <PopoverContent align="start" className="w-72">
+            <div className="space-y-5">
+              <GuestCounter
+                label="Adults"
+                description="Age 18 and above"
+                value={guests.adults}
+                min={1}
+                max={10}
+                onChange={(amount) => updateGuests("adults", amount, 1, 10)}
+              />
+
+              <GuestCounter
+                label="Children"
+                description="Below 18 years"
+                value={guests.children}
+                min={0}
+                max={10}
+                onChange={(amount) => updateGuests("children", amount, 0, 10)}
+              />
+
+              <GuestCounter
+                label="Rooms"
+                value={guests.rooms}
+                min={1}
+                max={10}
+                onChange={(amount) => updateGuests("rooms", amount, 1, 10)}
+              />
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      {/* Search */}
+      <Button type="submit" className="w-full lg:w-auto">
+        <Search className="size-4" />
+        Search Hotels
+      </Button>
+    </form>
+  );
+}
+
+function GuestCounter({ label, description, value, min, max, onChange }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <p className="font-medium">{label}</p>
+
+        {description && (
+          <p className="text-xs text-muted-foreground">{description}</p>
+        )}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Button
+          type="button"
+          size="icon"
+          variant="outline"
+          aria-label={`Decrease ${label}`}
+          disabled={value <= min}
+          onClick={() => onChange(-1)}
+        >
+          <Minus className="size-4" />
+        </Button>
+
+        <span className="w-5 text-center">{value}</span>
+
+        <Button
+          type="button"
+          size="icon"
+          variant="outline"
+          aria-label={`Increase ${label}`}
+          disabled={value >= max}
+          onClick={() => onChange(1)}
+        >
+          <Plus className="size-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
