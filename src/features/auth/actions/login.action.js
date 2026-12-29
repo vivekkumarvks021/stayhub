@@ -3,6 +3,7 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { loginSchema } from "@/server/modules/auth/auth.schema";
+import { getSafeRedirect } from "@/lib/auth/redirect";
 
 export async function loginAction(prevState, formData) {
   const result = loginSchema.safeParse({
@@ -19,7 +20,7 @@ export async function loginAction(prevState, formData) {
   try {
     await signIn("credentials", {
       ...result.data,
-      redirectTo: "/",
+      redirectTo: getSafeRedirect(formData.get("callbackUrl")),
     });
   } catch (error) {
     if (error instanceof AuthError) {

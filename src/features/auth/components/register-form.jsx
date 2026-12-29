@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function RegisterForm() {
+export default function RegisterForm({ callbackUrl = "/" }) {
   const router = useRouter();
 
   const [isPending, setIsPending] = useState(false);
@@ -63,7 +63,7 @@ export default function RegisterForm() {
         description: "Please sign in to continue.",
       });
 
-      router.replace("/login");
+      router.replace(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Hotel } from "lucide-react";
 import { redirect } from "next/navigation";
-
+import { getSafeRedirect } from "@/lib/auth/redirect";
 import { auth } from "@/auth";
 
 import {
@@ -18,7 +18,9 @@ export const metadata = {
   title: "Sign In | StayHub",
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }) {
+  const params = await searchParams;
+  const callbackUrl = getSafeRedirect(params.callbackUrl);
   const session = await auth();
 
   if (session?.user) {
@@ -48,7 +50,7 @@ export default async function LoginPage() {
           </CardHeader>
 
           <CardContent className="space-y-6">
-            <LoginForm />
+            <LoginForm callbackUrl={callbackUrl} />
 
             <p className="text-center text-sm text-muted-foreground">
               Don't have an account?{" "}

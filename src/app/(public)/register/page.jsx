@@ -11,15 +11,17 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-
+import { getSafeRedirect } from "@/lib/auth/redirect";
 import RegisterForm from "@/features/auth/components/register-form";
 
 export const metadata = {
   title: "Create Account | StayHub",
 };
 
-export default async function RegisterPage() {
+export default async function RegisterPage({ searchParams }) {
   const session = await auth();
+  const params = await searchParams;
+  const callbackUrl = getSafeRedirect(params.callbackUrl);
 
   if (session?.user) {
     redirect("/");
@@ -50,12 +52,15 @@ export default async function RegisterPage() {
           </CardHeader>
 
           <CardContent className="space-y-6">
-            <RegisterForm />
+            <RegisterForm callbackUrl={callbackUrl} />
 
             <p className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link
-                href="/login"
+                href={{
+                  pathname: "/login",
+                  query: { callbackUrl },
+                }}
                 className="font-medium text-primary hover:underline"
               >
                 Sign in

@@ -14,7 +14,7 @@ const initialState = {
   error: null,
 };
 
-export default function LoginForm() {
+export default function LoginForm({ callbackUrl = "/" }) {
   const [state, formAction, isPending] = useActionState(
     loginAction,
     initialState,
@@ -30,6 +30,7 @@ export default function LoginForm() {
 
   return (
     <form action={formAction} className="space-y-5">
+      <input type="hidden" name="callbackUrl" value={callbackUrl} />
       {/* Email */}
       <div className="space-y-2">
         <Label htmlFor="email">Email address</Label>

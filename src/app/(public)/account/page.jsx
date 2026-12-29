@@ -6,7 +6,9 @@ export const metadata = {
 };
 
 export default async function AccountPage() {
-  const user = await requirePageAuth();
+  const user = await requirePageAuth({
+    callbackUrl: "/account",
+  });
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 md:px-6">

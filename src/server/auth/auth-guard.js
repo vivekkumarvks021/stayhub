@@ -1,7 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
-
+import { getSafeRedirect } from "@/lib/auth/redirect";
 import { auth } from "@/auth";
 import { connectDB } from "@/server/db/mongodb";
 import User from "@/server/modules/user/user.model";
@@ -51,7 +51,10 @@ export async function requirePlatformRole(...allowedRoles) {
   return user;
 }
 
-export async function requirePageAuth(...allowedRoles) {
+export async function requirePageAuth({
+  callbackUrl = "/",
+  allowedRoles = [],
+} = {}) {
   try {
     if (allowedRoles.length > 0) {
       return await requirePlatformRole(...allowedRoles);
@@ -61,7 +64,9 @@ export async function requirePageAuth(...allowedRoles) {
   } catch (error) {
     if (error instanceof AppError) {
       if (error.statusCode === 401) {
-        redirect("/login");
+        const path = getSafeRedirect(callbackUrl);
+
+        redirect(`/login?callbackUrl=${encodeURIComponent(path)}`);
       }
 
       if (error.statusCode === 403) {
