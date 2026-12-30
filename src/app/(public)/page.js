@@ -1,6 +1,7 @@
-import FeaturedHotels from "@/features/home/components/featured-hotels";
 import HeroSection from "@/features/home/components/hero-section";
 import PopularDestinations from "@/features/home/components/popular-destinations";
+import FeaturedHotels from "@/features/home/components/featured-hotels";
+import PropertyTypes from "@/features/home/components/property-types";
 
 export default function Home() {
   return (
@@ -8,6 +9,7 @@ export default function Home() {
       <HeroSection />
       <PopularDestinations />
       <FeaturedHotels />
+      <PropertyTypes />
     </main>
   );
 }
