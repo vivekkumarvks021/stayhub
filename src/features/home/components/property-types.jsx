@@ -29,7 +29,10 @@ const propertyTypes = [
 
 export default function PropertyTypes() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-10 md:px-6">
+    <section
+      id="property-types"
+      className="mx-auto w-full max-w-7xl px-4 py-10 md:px-6"
+    >
       <div className="mb-6 space-y-1">
         <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
           Browse by property type

@@ -25,7 +25,10 @@ const destinations = [
 
 export default function PopularDestinations() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-10 md:px-6">
+    <section
+      id="destinations"
+      className="mx-auto w-full max-w-7xl px-4 py-10 md:px-6"
+    >
       <div className="mb-5 space-y-1">
         <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
           Explore popular destinations
