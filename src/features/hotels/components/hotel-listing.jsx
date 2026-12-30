@@ -1,88 +1,67 @@
 "use client";
 
-import { useState } from "react";
 import { SearchX } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+
 import { Button } from "@/components/ui/button";
+
 import HotelFilters from "./hotel-filters";
 import HotelListCard from "./hotel-list-card";
 
-const initialFilters = {
-  minPrice: "0",
-  maxPrice: "15000",
-  propertyTypes: [],
-  amenities: [],
-  rating: 0,
-};
+import useHotelFilters, {
+  sortOptions,
+} from "@/features/hotels/hooks/use-hotel-filters";
 
 export default function HotelListing({ hotels, destination }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const {
+    filters,
+    appliedFilters,
+    sortBy,
+    isDirty,
+    hasAppliedFilters,
+    updateFilter,
+    applyFilters,
+    resetFilters,
+    updateSort,
+  } = useHotelFilters();
 
-  const [localFilters, setFilters] = useState(initialFilters);
+  // Filter hotels
+  const minPrice = Number(appliedFilters.minPrice || 0);
 
-  const propertyTypes = (searchParams.get("propertyType") ?? "")
-    .split(",")
-    .filter((type) => ["hotel", "resort", "villa", "apartment"].includes(type));
-
-  const filters = {
-    ...localFilters,
-    propertyTypes,
-  };
-
-  function updatePropertyTypes(values) {
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (values.length > 0) {
-      params.set("propertyType", values.join(","));
-    } else {
-      params.delete("propertyType");
-    }
-
-    const query = params.toString();
-
-    router.replace(query ? `/hotels?${query}` : "/hotels", {
-      scroll: false,
-    });
-  }
-
-  function handleFilterChange(key, value) {
-    if (key === "propertyTypes") {
-      updatePropertyTypes(value);
-      return;
-    }
-
-    setFilters((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-  }
-
-  function resetFilters() {
-    setFilters(initialFilters);
-    updatePropertyTypes([]);
-  }
+  const maxPrice =
+    appliedFilters.maxPrice === "" ? Infinity : Number(appliedFilters.maxPrice);
 
   const filteredHotels = hotels.filter((hotel) => {
-    const minPrice = Number(filters.minPrice || 0);
-
-    const maxPrice =
-      filters.maxPrice === "" ? Infinity : Number(filters.maxPrice);
-
     const matchesPrice =
       hotel.pricePerNight >= minPrice && hotel.pricePerNight <= maxPrice;
 
     const matchesType =
-      filters.propertyTypes.length === 0 ||
-      filters.propertyTypes.includes(hotel.propertyType);
+      appliedFilters.propertyTypes.length === 0 ||
+      appliedFilters.propertyTypes.includes(hotel.propertyType);
 
-    const matchesRating = hotel.rating >= filters.rating;
+    const matchesRating = hotel.rating >= appliedFilters.rating;
 
-    const matchesAmenities = filters.amenities.every((amenity) =>
+    const matchesAmenities = appliedFilters.amenities.every((amenity) =>
       hotel.amenities.includes(amenity),
     );
 
     return matchesPrice && matchesType && matchesRating && matchesAmenities;
+  });
+
+  // Sort filtered hotels
+  const sortedHotels = [...filteredHotels].sort((a, b) => {
+    switch (sortBy) {
+      case "price_asc":
+        return a.pricePerNight - b.pricePerNight;
+
+      case "price_desc":
+        return b.pricePerNight - a.pricePerNight;
+
+      case "rating_desc":
+        return b.rating - a.rating;
+
+      default:
+        return 0;
+    }
   });
 
   return (
@@ -90,43 +69,70 @@ export default function HotelListing({ hotels, destination }) {
       {/* Left Sidebar */}
       <HotelFilters
         filters={filters}
-        onChange={handleFilterChange}
+        onChange={updateFilter}
+        onApply={applyFilters}
         onReset={resetFilters}
+        isDirty={isDirty}
+        hasAppliedFilters={hasAppliedFilters}
       />
 
       {/* Right Side */}
       <section
         className="
-            flex min-w-0 flex-col gap-4
-            lg:max-h-[calc(100dvh-15rem)]
+          flex min-w-0 flex-col gap-4
+          lg:max-h-[calc(100dvh-15rem)]
         "
       >
-        {/* Fixed Results Header */}
-        <div className="flex shrink-0 items-center justify-between gap-4">
+        {/* Results Header */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-bold md:text-3xl">
             {destination ? `Stays in ${destination}` : "Explore stays"}
           </h1>
 
-          <p className="text-sm text-muted-foreground">
-            {filteredHotels.length} properties found
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Results Count */}
+            <p className="text-sm text-muted-foreground">
+              {sortedHotels.length}{" "}
+              {sortedHotels.length === 1
+                ? "property found"
+                : "properties found"}
+            </p>
+
+            {/* Sorting */}
+            <select
+              aria-label="Sort hotels"
+              value={sortBy}
+              onChange={(event) => updateSort(event.target.value)}
+              className="
+                h-9 rounded-lg border border-input
+                bg-background px-3 text-sm outline-none
+                focus:ring-2 focus:ring-ring
+              "
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Scrollable Hotel Results */}
         <div
           className="
-                min-h-0 space-y-4
-                lg:overflow-y-auto
-                lg:overscroll-y-auto
-                lg:[scrollbar-gutter:stable]
-                lg:pr-2
-            "
+            min-h-0 space-y-4
+            lg:overflow-y-auto
+            lg:overscroll-y-auto
+            lg:[scrollbar-gutter:stable]
+            lg:pr-2
+          "
           tabIndex={0}
           role="region"
           aria-label="Hotel search results"
         >
-          {filteredHotels.length > 0 ? (
-            filteredHotels.map((hotel) => (
+          {sortedHotels.length > 0 ? (
+            sortedHotels.map((hotel) => (
               <HotelListCard key={hotel.id} hotel={hotel} />
             ))
           ) : (
