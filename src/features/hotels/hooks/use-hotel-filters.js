@@ -165,5 +165,6 @@ export default function useHotelFilters() {
     applyFilters,
     resetFilters,
     updateSort,
+    searchQuery: searchParams.toString(),
   };
 }

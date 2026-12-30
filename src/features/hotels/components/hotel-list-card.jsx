@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { MapPin, Star } from "lucide-react";
-
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 const currencyFormatter = new Intl.NumberFormat("en-IN", {
@@ -9,7 +9,9 @@ const currencyFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
-export default function HotelListCard({ hotel }) {
+export default function HotelListCard({ hotel, searchQuery = "" }) {
+  const href = `/hotels/${hotel.id}${searchQuery ? `?${searchQuery}` : ""}`;
+
   return (
     <article className="group flex flex-col gap-4 rounded-xl border bg-card p-3 text-card-foreground transition-shadow hover:shadow-md md:flex-row">
       {/* Hotel Image */}
@@ -68,9 +70,9 @@ export default function HotelListCard({ hotel }) {
           <p className="text-xs text-muted-foreground">per night</p>
         </div>
 
-        <Button className="w-full" disabled>
-          View Details
-        </Button>
+        <Link href={href}>
+          <Button className="w-full">View Details</Button>
+        </Link>
       </div>
     </article>
   );

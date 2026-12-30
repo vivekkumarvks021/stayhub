@@ -22,6 +22,7 @@ export default function HotelListing({ hotels, destination }) {
     applyFilters,
     resetFilters,
     updateSort,
+    searchQuery,
   } = useHotelFilters();
 
   // Filter hotels
@@ -133,7 +134,11 @@ export default function HotelListing({ hotels, destination }) {
         >
           {sortedHotels.length > 0 ? (
             sortedHotels.map((hotel) => (
-              <HotelListCard key={hotel.id} hotel={hotel} />
+              <HotelListCard
+                key={hotel.id}
+                hotel={hotel}
+                searchQuery={searchQuery}
+              />
             ))
           ) : (
             <div className="flex flex-col items-center gap-4 rounded-xl border bg-card px-6 py-16 text-center">
