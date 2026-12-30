@@ -9,6 +9,7 @@ export const featuredHotels = [
     reviewCount: 248,
     pricePerNight: 5499,
     amenities: ["Swimming Pool", "Free Wi-Fi", "Breakfast"],
+    propertyType: "resort",
   },
   {
     id: "2",
@@ -20,6 +21,7 @@ export const featuredHotels = [
     reviewCount: 186,
     pricePerNight: 4299,
     amenities: ["Restaurant", "Free Wi-Fi", "Parking"],
+    propertyType: "hotel",
   },
   {
     id: "3",
@@ -31,5 +33,6 @@ export const featuredHotels = [
     reviewCount: 312,
     pricePerNight: 3899,
     amenities: ["Mountain View", "Free Wi-Fi", "Breakfast"],
+    propertyType: "hotel",
   },
 ];

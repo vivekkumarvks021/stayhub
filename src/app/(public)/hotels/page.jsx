@@ -1,35 +1,60 @@
-import HotelListCard from "@/features/hotels/components/hotel-list-card";
+import HotelListing from "@/features/hotels/components/hotel-listing";
+import HotelSearchForm from "@/features/home/components/hotel-search-form";
 import { featuredHotels } from "@/features/home/data/featured-hotels";
 
 export const metadata = {
   title: "Explore Hotels | StayHub",
 };
 
-export default function HotelsPage() {
+function getParam(value) {
+  return typeof value === "string" ? value : "";
+}
+
+function getCount(value, fallback, min, max) {
+  const raw = getParam(value);
+
+  if (!raw) return fallback;
+
+  const count = Number(raw);
+
+  return Number.isInteger(count) && count >= min && count <= max
+    ? count
+    : fallback;
+}
+
+export default async function HotelsPage({ searchParams }) {
+  const params = await searchParams;
+
+  const initialValues = {
+    destination: getParam(params.destination),
+    checkIn: getParam(params.checkIn),
+    checkOut: getParam(params.checkOut),
+    adults: getCount(params.adults, 2, 1, 10),
+    children: getCount(params.children, 0, 0, 10),
+    rooms: getCount(params.rooms, 1, 1, 10),
+  };
+
+  const destination = initialValues.destination
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+
+  const hotels = featuredHotels.filter((hotel) =>
+    hotel.location.toLowerCase().includes(destination),
+  );
+
   return (
     <main className="flex-1 bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
-        {/* Page Heading */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Explore stays</h1>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              Find your perfect stay.
-            </p>
-          </div>
-
-          <p className="text-sm text-muted-foreground">
-            {featuredHotels.length} properties found
-          </p>
-        </div>
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-6">
+        {/* Search Form */}
+        <HotelSearchForm
+          key={JSON.stringify(initialValues)}
+          initialValues={initialValues}
+          compact
+        />
 
         {/* Hotel Results */}
-        <div className="space-y-4">
-          {featuredHotels.map((hotel) => (
-            <HotelListCard key={hotel.id} hotel={hotel} />
-          ))}
-        </div>
+        <HotelListing hotels={hotels} destination={initialValues.destination} />
       </div>
     </main>
   );

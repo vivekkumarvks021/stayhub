@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 import {
   MapPin,
   CalendarDays,
@@ -10,6 +12,7 @@ import {
   Plus,
   Minus,
 } from "lucide-react";
+
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -22,14 +25,24 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 
-export default function HotelSearchForm() {
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
+export default function HotelSearchForm({
+  initialValues = {},
+  compact = false,
+}) {
+  const router = useRouter();
+
+  const [destination, setDestination] = useState(
+    initialValues.destination ?? "",
+  );
+
+  const [checkIn, setCheckIn] = useState(initialValues.checkIn ?? "");
+
+  const [checkOut, setCheckOut] = useState(initialValues.checkOut ?? "");
 
   const [guests, setGuests] = useState({
-    adults: 2,
-    children: 0,
-    rooms: 1,
+    adults: initialValues.adults ?? 2,
+    children: initialValues.children ?? 0,
+    rooms: initialValues.rooms ?? 1,
   });
 
   function updateGuests(field, amount, min, max) {
@@ -42,20 +55,47 @@ export default function HotelSearchForm() {
   function handleSubmit(event) {
     event.preventDefault();
 
+    if (!destination.trim()) {
+      toast.error("Please enter your destination");
+      return;
+    }
+
+    if (!checkIn || !checkOut) {
+      toast.error("Please select check-in and check-out dates");
+      return;
+    }
+
     if (checkOut <= checkIn) {
       toast.error("Check-out must be after check-in");
       return;
     }
 
-    toast.info("Search preview", {
-      description: "Hotel results will be integrated later.",
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (new Date(`${checkIn}T00:00:00`) < today) {
+      toast.error("Check-in cannot be in the past");
+      return;
+    }
+
+    const params = new URLSearchParams({
+      destination: destination.trim(),
+      checkIn,
+      checkOut,
+      adults: String(guests.adults),
+      children: String(guests.children),
+      rooms: String(guests.rooms),
     });
+
+    router.push(`/hotels?${params.toString()}`);
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid items-end gap-4 rounded-xl border bg-card p-4 shadow-lg lg:grid-cols-[1.5fr_1fr_1fr_1.4fr_auto]"
+      className={`grid items-end gap-4 rounded-xl border bg-card p-4
+        lg:grid-cols-[1.5fr_1fr_1fr_1.4fr_auto]
+        ${compact ? "shadow-sm" : "shadow-lg"}`}
     >
       {/* Destination */}
       <div className="space-y-2">
@@ -68,6 +108,8 @@ export default function HotelSearchForm() {
           id="destination"
           name="destination"
           placeholder="Where are you going?"
+          value={destination}
+          onChange={(event) => setDestination(event.target.value)}
           required
         />
       </div>
@@ -81,6 +123,7 @@ export default function HotelSearchForm() {
 
         <Input
           id="check-in"
+          name="checkIn"
           type="date"
           value={checkIn}
           onChange={(event) => {
@@ -105,6 +148,7 @@ export default function HotelSearchForm() {
 
         <Input
           id="check-out"
+          name="checkOut"
           type="date"
           min={checkIn || undefined}
           value={checkOut}
@@ -115,7 +159,7 @@ export default function HotelSearchForm() {
 
       {/* Guests & Rooms */}
       <div className="space-y-2">
-        <Label className="gap-2">
+        <Label htmlFor="guests-and-rooms" className="gap-2">
           <Users className="size-4 text-primary" />
           Guests & rooms
         </Label>
@@ -124,6 +168,7 @@ export default function HotelSearchForm() {
           <PopoverTrigger
             render={
               <Button
+                id="guests-and-rooms"
                 type="button"
                 variant="outline"
                 className="w-full justify-between"
@@ -173,7 +218,8 @@ export default function HotelSearchForm() {
       {/* Search */}
       <Button type="submit" className="w-full lg:w-auto">
         <Search className="size-4" />
-        Search Hotels
+
+        {compact ? "Search" : "Search Hotels"}
       </Button>
     </form>
   );
