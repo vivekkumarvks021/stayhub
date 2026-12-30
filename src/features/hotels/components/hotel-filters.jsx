@@ -38,7 +38,7 @@ export default function HotelFilters({ filters, onChange, onReset }) {
             h-fit space-y-6 rounded-xl border bg-card p-5
             lg:max-h-[calc(100dvh-15rem)]
             lg:overflow-y-auto
-            lg:overscroll-y-contain
+            lg:overscroll-y-auto
             lg:[scrollbar-gutter:stable]
         "
     >

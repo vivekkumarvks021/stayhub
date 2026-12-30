@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { toast } from "sonner";
-
+import StayDatePicker from "@/components/common/stay-date-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -94,7 +94,7 @@ export default function HotelSearchForm({
     <form
       onSubmit={handleSubmit}
       className={`grid items-end gap-4 rounded-xl border bg-card p-4
-        lg:grid-cols-[1.5fr_1fr_1fr_1.4fr_auto]
+        lg:grid-cols-[1.5fr_2fr_1.4fr_auto]
         ${compact ? "shadow-sm" : "shadow-lg"}`}
     >
       {/* Destination */}
@@ -114,48 +114,14 @@ export default function HotelSearchForm({
         />
       </div>
 
-      {/* Check-in */}
-      <div className="space-y-2">
-        <Label htmlFor="check-in" className="gap-2">
-          <CalendarDays className="size-4 text-primary" />
-          Check-in
-        </Label>
-
-        <Input
-          id="check-in"
-          name="checkIn"
-          type="date"
-          value={checkIn}
-          onChange={(event) => {
-            const value = event.target.value;
-
-            setCheckIn(value);
-
-            if (checkOut <= value) {
-              setCheckOut("");
-            }
-          }}
-          required
-        />
-      </div>
-
-      {/* Check-out */}
-      <div className="space-y-2">
-        <Label htmlFor="check-out" className="gap-2">
-          <CalendarDays className="size-4 text-primary" />
-          Check-out
-        </Label>
-
-        <Input
-          id="check-out"
-          name="checkOut"
-          type="date"
-          min={checkIn || undefined}
-          value={checkOut}
-          onChange={(event) => setCheckOut(event.target.value)}
-          required
-        />
-      </div>
+      <StayDatePicker
+        checkIn={checkIn}
+        checkOut={checkOut}
+        onChange={(dates) => {
+          setCheckIn(dates.checkIn);
+          setCheckOut(dates.checkOut);
+        }}
+      />
 
       {/* Guests & Rooms */}
       <div className="space-y-2">

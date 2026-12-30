@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SearchX } from "lucide-react";
-
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import HotelFilters from "./hotel-filters";
 import HotelListCard from "./hotel-list-card";
@@ -16,9 +16,42 @@ const initialFilters = {
 };
 
 export default function HotelListing({ hotels, destination }) {
-  const [filters, setFilters] = useState(initialFilters);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [localFilters, setFilters] = useState(initialFilters);
+
+  const propertyTypes = (searchParams.get("propertyType") ?? "")
+    .split(",")
+    .filter((type) => ["hotel", "resort", "villa", "apartment"].includes(type));
+
+  const filters = {
+    ...localFilters,
+    propertyTypes,
+  };
+
+  function updatePropertyTypes(values) {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (values.length > 0) {
+      params.set("propertyType", values.join(","));
+    } else {
+      params.delete("propertyType");
+    }
+
+    const query = params.toString();
+
+    router.replace(query ? `/hotels?${query}` : "/hotels", {
+      scroll: false,
+    });
+  }
 
   function handleFilterChange(key, value) {
+    if (key === "propertyTypes") {
+      updatePropertyTypes(value);
+      return;
+    }
+
     setFilters((prev) => ({
       ...prev,
       [key]: value,
@@ -27,6 +60,7 @@ export default function HotelListing({ hotels, destination }) {
 
   function resetFilters() {
     setFilters(initialFilters);
+    updatePropertyTypes([]);
   }
 
   const filteredHotels = hotels.filter((hotel) => {
@@ -81,12 +115,12 @@ export default function HotelListing({ hotels, destination }) {
         {/* Scrollable Hotel Results */}
         <div
           className="
-          min-h-0 space-y-4
-          lg:overflow-y-auto
-          lg:overscroll-y-contain
-          lg:[scrollbar-gutter:stable]
-          lg:pr-2
-        "
+                min-h-0 space-y-4
+                lg:overflow-y-auto
+                lg:overscroll-y-auto
+                lg:[scrollbar-gutter:stable]
+                lg:pr-2
+            "
           tabIndex={0}
           role="region"
           aria-label="Hotel search results"

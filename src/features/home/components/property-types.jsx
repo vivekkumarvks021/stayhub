@@ -1,4 +1,5 @@
 import { Hotel, Waves, House, Building2 } from "lucide-react";
+import Link from "next/link";
 
 const propertyTypes = [
   {
@@ -45,8 +46,14 @@ export default function PropertyTypes() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {propertyTypes.map(({ id, name, description, icon: Icon }) => (
-          <article
+          <Link
             key={id}
+            href={{
+              pathname: "/hotels",
+              query: {
+                propertyType: id,
+              },
+            }}
             className="group rounded-xl border bg-card p-5 transition-all hover:border-primary/50 hover:shadow-md"
           >
             <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -56,7 +63,7 @@ export default function PropertyTypes() {
             <h3 className="text-lg font-semibold">{name}</h3>
 
             <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-          </article>
+          </Link>
         ))}
       </div>
     </section>

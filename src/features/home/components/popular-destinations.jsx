@@ -1,5 +1,5 @@
 import Image from "next/image";
-
+import Link from "next/link";
 const destinations = [
   {
     id: 1,
@@ -50,7 +50,15 @@ export default function PopularDestinations() {
 
 function DestinationCard({ destination }) {
   return (
-    <article className="group relative aspect-[16/10] overflow-hidden rounded-xl">
+    <Link
+      href={{
+        pathname: "/hotels",
+        query: {
+          destination: destination.name,
+        },
+      }}
+      className="group relative block aspect-[16/10] overflow-hidden rounded-xl"
+    >
       <Image
         src={destination.image}
         alt={destination.name}
@@ -64,6 +72,6 @@ function DestinationCard({ destination }) {
       <h3 className="absolute bottom-4 left-4 text-xl font-semibold text-white">
         {destination.name}
       </h3>
-    </article>
+    </Link>
   );
 }
